@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "4B962CF0E259DEAD6AFF5322"
-               BuildableName = "AnonView iOS.app"
+               BuildableName = "AnonView.app"
                BlueprintName = "AnonView iOS"
                ReferencedContainer = "container:AnonView.xcodeproj">
             </BuildableReference>
@@ -33,7 +33,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "4B962CF0E259DEAD6AFF5322"
-               BuildableName = "AnonView iOS.app"
+               BuildableName = "AnonView.app"
                BlueprintName = "AnonView iOS"
                ReferencedContainer = "container:AnonView.xcodeproj">
             </BuildableReference>
@@ -55,7 +55,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "4B962CF0E259DEAD6AFF5322"
-            BuildableName = "AnonView iOS.app"
+            BuildableName = "AnonView.app"
             BlueprintName = "AnonView iOS"
             ReferencedContainer = "container:AnonView.xcodeproj">
          </BuildableReference>

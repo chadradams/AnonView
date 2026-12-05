@@ -121,7 +121,6 @@
 				C96B441FAD088B0CCE1E51BB /* Products */,
 				E931D16ABD36BEB81666FEAA /* Frameworks */,
 				912DA88C0F9749A48F24D60B /* Sources */,
-				8E1187E4BFC18A7409174A60 /* Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
