@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A00000000000000000000011 /* VLCKit-LGPL-2.1.txt in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* VLCKit-LGPL-2.1.txt */; };
+		A00000000000000000000012 /* VLCKit-LGPL-2.1.txt in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* VLCKit-LGPL-2.1.txt */; };
+		A00000000000000000000001 /* VLCKit in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000003 /* VLCKit */; };
+		A00000000000000000000002 /* VLCKit in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000004 /* VLCKit */; };
 		01B60DF50B0B5ABB76F3CDE5 /* ImageViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1597FEF608136581D0407F /* ImageViewer.swift */; };
 		054C598A75CBB3FD8E5278FF /* Thread.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02580009C812C498F85CF8EE /* Thread.swift */; };
 		124EF8B8CCDF4247C4B4B4DA /* NSFWFilterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A3FF206A455C2A85B6A9DB /* NSFWFilterService.swift */; };
@@ -56,6 +60,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		A00000000000000000000013 /* VLCKit-LGPL-2.1.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "VLCKit-LGPL-2.1.txt"; path = "Sources/AnonView/Resources/VLCKit-LGPL-2.1.txt"; sourceTree = "<group>"; };
 		02580009C812C498F85CF8EE /* Thread.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Thread.swift; path = Sources/AnonView/Models/Thread.swift; sourceTree = "<group>"; };
 		1232C369D3BD525EB8EDA613 /* CacheManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CacheManager.swift; path = Sources/AnonView/Services/CacheManager.swift; sourceTree = "<group>"; };
 		387F583F7AC603A305A240E9 /* Post.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Post.swift; path = Sources/AnonView/Models/Post.swift; sourceTree = "<group>"; };
@@ -93,6 +98,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B6B3584449371320428002E /* Cocoa.framework in Frameworks */,
+				A00000000000000000000002 /* VLCKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -101,6 +107,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				60E4BA503D75201C191E1859 /* Foundation.framework in Frameworks */,
+				A00000000000000000000001 /* VLCKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -209,6 +216,7 @@
 			children = (
 				E1579DB4E6BDB3C610EB9235 /* App */,
 				9595AE9542311B9232A7A393 /* AnonView.swift */,
+				A00000000000000000000013 /* VLCKit-LGPL-2.1.txt */,
 				ED49CC46A6371ED3A9031C23 /* Models */,
 				92AEE416EF2B3582902F28D3 /* Services */,
 				5CF83F7C80917F9186B5D3C8 /* Utilities */,
@@ -254,6 +262,7 @@
 			dependencies = (
 			);
 			name = "AnonView iOS";
+			packageProductDependencies = ( A00000000000000000000003 /* VLCKit */, );
 			productName = "AnonView iOS";
 			productReference = 5FDF1C1DF923A4D2CC79C0C4 /* AnonView iOS.app */;
 			productType = "com.apple.product-type.application";
@@ -271,6 +280,7 @@
 			dependencies = (
 			);
 			name = "AnonView macOS";
+			packageProductDependencies = ( A00000000000000000000004 /* VLCKit */, );
 			productName = "AnonView macOS";
 			productReference = 45DB15E16BF7F26A1D1ED94A /* AnonView macOS.app */;
 			productType = "com.apple.product-type.application";
@@ -293,6 +303,7 @@
 				Base,
 			);
 			mainGroup = 4E20AF47B561AFB39BDC1475;
+			packageReferences = ( A00000000000000000000005 /* XCRemoteSwiftPackageReference "vlckit" */, );
 			minimizedProjectReferenceProxies = 0;
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C96B441FAD088B0CCE1E51BB /* Products */;
@@ -311,6 +322,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				35CB86F91F9718D58E5BBCA6 /* Assets.xcassets in Resources */,
+				A00000000000000000000011 /* VLCKit-LGPL-2.1.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -319,6 +331,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2141045FE939B153246A3470 /* Assets.xcassets in Resources */,
+				A00000000000000000000012 /* VLCKit-LGPL-2.1.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -382,6 +395,19 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A00000000000000000000005 /* XCRemoteSwiftPackageReference "vlckit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/videolan/vlckit.git";
+			requirement = { kind = revision; revision = b6c74182c7b73b497b0072ac6730a290508881ec; };
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A00000000000000000000003 /* VLCKit */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000005 /* XCRemoteSwiftPackageReference "vlckit" */; productName = VLCKit; };
+		A00000000000000000000004 /* VLCKit */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000005 /* XCRemoteSwiftPackageReference "vlckit" */; productName = VLCKit; };
+/* End XCSwiftPackageProductDependency section */
 
 /* Begin XCBuildConfiguration section */
 		38CAED77A6D57BFBF843E485 /* Release */ = {

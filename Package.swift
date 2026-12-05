@@ -21,15 +21,20 @@ let package = Package(
             targets: ["AnonView"]
         ),
     ],
+    dependencies: [
+        .package(url: "https://github.com/videolan/vlckit.git", revision: "b6c74182c7b73b497b0072ac6730a290508881ec"),
+    ],
     targets: [
         .executableTarget(
             name: "AnonView",
+            dependencies: [.product(name: "VLCKit", package: "vlckit")],
             exclude: [
                 "App/Info.plist",
                 "App/Info-iOS.plist",
                 "App/Info-macOS.plist",
                 "App/Assets.xcassets",
             ],
+            resources: [.copy("Resources/VLCKit-LGPL-2.1.txt")],
             linkerSettings: [
                 .unsafeFlags(
                     [

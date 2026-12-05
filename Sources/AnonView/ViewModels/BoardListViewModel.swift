@@ -43,4 +43,18 @@ public final class BoardListViewModel: ObservableObject {
         }
     }
 }
+
+#Preview("Boards - Light") {
+    NavigationStack {
+        BoardListView()
+    }
+    .preferredColorScheme(.light)
+}
+
+#Preview("Boards - Dark") {
+    NavigationStack {
+        BoardListView()
+    }
+    .preferredColorScheme(.dark)
+}
 #endif

@@ -1,9 +1,8 @@
 #if canImport(SwiftUI)
 import SwiftUI
 import ImageIO
-#if canImport(AVKit)
 import AVKit
-#endif
+import VLCKit
 #if canImport(UIKit)
 import UIKit
 #elseif canImport(AppKit)
@@ -14,278 +13,400 @@ public struct ImageViewer: View {
     let attachments: [ImageAttachment]
     let boardID: String
     let initialIndex: Int
+
     @Environment(\.dismiss) private var dismiss
-
-    @State private var zoom: CGFloat = 1
-    @State private var thumbnailImage: Image?
-    @State private var fullImageData: Data?
-    @State private var videoPlayer: AVPlayer?
-    @State private var currentIndex = 0
-    @State private var loadFailed = false
-
-    private let imageLoader = ImageLoader()
-
-    private var currentAttachment: ImageAttachment? {
-        guard attachments.indices.contains(currentIndex) else { return nil }
-        return attachments[currentIndex]
-    }
-    private var imageCountLabel: String {
-        attachments.isEmpty ? "0/0" : "\(currentIndex + 1)/\(attachments.count)"
-    }
+    @AppStorage("videoAudioEnabledByDefault") private var videoAudioEnabledByDefault = false
+    @State private var currentIndex: Int?
+    @State private var players: [Int: AVPlayer] = [:]
+    @State private var webMPlayers: [Int: VLCMediaPlayer] = [:]
+    @State private var mutedVideos: [Int: Bool] = [:]
 
     public var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
             if attachments.isEmpty {
-                Text("No images available")
-                    .foregroundStyle(.white)
-            } else if let attachment = currentAttachment {
-                if attachment.isVideo {
-                    videoView()
-                } else if let data = fullImageData {
-                    fullMediaView(data: data, mediaType: attachment.mediaType)
-                } else if let thumb = thumbnailImage {
-                    thumb
-                        .resizable()
-                        .scaledToFit()
-                        .overlay(alignment: .center) {
-                            ProgressView()
-                                .tint(.white)
+                Text("No images available").foregroundStyle(.white)
+            } else {
+                ScrollView(.vertical) {
+                    LazyVStack(spacing: 0) {
+                        ForEach(attachments.indices, id: \.self) { index in
+                            MediaPage(
+                                attachment: attachments[index],
+                                boardID: boardID,
+                                isNearby: abs(index - (currentIndex ?? initialIndex)) <= 1,
+                                isCurrent: index == currentIndex,
+                                player: players[index],
+                                webMPlayer: webMPlayers[index]
+                            )
+                            .containerRelativeFrame([.horizontal, .vertical])
+                            .id(index)
                         }
-                } else if loadFailed {
-                    Text("Unable to load image")
-                        .foregroundStyle(.white)
-                } else {
-                    ProgressView()
-                        .tint(.white)
+                    }
+                    .scrollTargetLayout()
                 }
+                .scrollIndicators(.hidden)
+                .scrollTargetBehavior(.paging)
+                .scrollPosition(id: $currentIndex)
+                .ignoresSafeArea()
             }
 
             VStack {
                 HStack {
                     Spacer()
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.title2)
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark.circle.fill").font(.title2)
                     }
+                    .accessibilityLabel("Close")
                     .buttonStyle(.plain)
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(.white)
                 }
-                .padding(.top, 16)
-                .padding(.horizontal, 16)
-
-                Spacer()
-
-                HStack {
-                    Button {
-                        moveToPreviousImage()
-                    } label: {
-                        Image(systemName: "chevron.left.circle.fill")
-                            .font(.largeTitle)
+                if let index = currentIndex, attachments.indices.contains(index),
+                   attachments[index].isVideo,
+                   players[index] != nil || webMPlayers[index] != nil {
+                    HStack {
+                        Spacer()
+                        Button {
+                            setMuted(!(mutedVideos[index] ?? !videoAudioEnabledByDefault), for: index)
+                        } label: {
+                            Image(systemName: (mutedVideos[index] ?? !videoAudioEnabledByDefault) ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                                .font(.title2)
+                                .frame(width: 44, height: 44)
+                                .background(.black.opacity(0.6), in: Circle())
+                        }
+                        .accessibilityLabel((mutedVideos[index] ?? !videoAudioEnabledByDefault) ? "Unmute video" : "Mute video")
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.white)
                     }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(canMovePrevious ? .white.opacity(0.9) : .white.opacity(0.35))
-                    .disabled(!canMovePrevious)
-
-                    Spacer()
-
-                    Text(imageCountLabel)
+                }
+                Spacer()
+                if !attachments.isEmpty {
+                    Text("\((currentIndex ?? 0) + 1)/\(attachments.count)")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
+                        .padding(8)
                         .background(.black.opacity(0.5), in: Capsule())
-
-                    Spacer()
-
-                    Button {
-                        moveToNextImage()
-                    } label: {
-                        Image(systemName: "chevron.right.circle.fill")
-                            .font(.largeTitle)
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(canMoveNext ? .white.opacity(0.9) : .white.opacity(0.35))
-                    .disabled(!canMoveNext)
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 16)
             }
+            .padding(16)
         }
-        .contentShape(Rectangle())
-        .gesture(
+        .simultaneousGesture(
             DragGesture(minimumDistance: 20)
                 .onEnded { value in
-                    if value.translation.width <= -60 {
-                        moveToNextImage()
-                    } else if value.translation.width >= 60 {
-                        moveToPreviousImage()
+                    if value.startLocation.x < 35,
+                       value.translation.width > 100,
+                       abs(value.translation.width) > abs(value.translation.height) * 1.5 {
+                        dismiss()
                     }
                 }
         )
         .onAppear {
-            if attachments.isEmpty {
-                loadFailed = true
-                AppLogger.error("Image viewer opened with no images")
-                return
-            }
-            currentIndex = max(0, min(initialIndex, attachments.count - 1))
-            AppLogger.info("Image viewer opened with \(attachments.count) images, starting at \(currentIndex)")
+            guard !attachments.isEmpty else { return }
+            currentIndex = min(max(initialIndex, 0), attachments.count - 1)
+            updatePlayers()
         }
-        .task(id: currentIndex) {
-            guard let attachment = currentAttachment else { return }
-            thumbnailImage = nil
-            fullImageData = nil
-            resetVideoPlayer()
+        .onChange(of: currentIndex) { _, _ in updatePlayers() }
+        .onDisappear {
+            for player in players.values { player.pause() }
+            players.removeAll()
+            for player in webMPlayers.values { player.stop() }
+            webMPlayers.removeAll()
+        }
+    }
+
+    private func setMuted(_ muted: Bool, for index: Int) {
+        mutedVideos[index] = muted
+        players[index]?.isMuted = muted
+        webMPlayers[index]?.audio?.isMuted = muted
+    }
+
+    private func updatePlayers() {
+        guard let currentIndex, attachments.indices.contains(currentIndex) else { return }
+        let nearby = Set((currentIndex - 1...currentIndex + 1).filter { attachments.indices.contains($0) })
+        for (index, player) in players where !nearby.contains(index) {
+            player.pause()
+            players.removeValue(forKey: index)
+        }
+        for (index, player) in webMPlayers where !nearby.contains(index) {
+            player.stop()
+            webMPlayers.removeValue(forKey: index)
+        }
+        for index in nearby where attachments[index].ext.lowercased() == ".webm" && webMPlayers[index] == nil {
+            if let url = attachments[index].imageURL(boardID: boardID) {
+                let player = VLCMediaPlayer()
+                player.media = VLCMedia(url: url)
+                let muted = mutedVideos[index] ?? !videoAudioEnabledByDefault
+                mutedVideos[index] = muted
+                player.audio?.isMuted = muted
+                webMPlayers[index] = player
+            }
+        }
+        for index in nearby where attachments[index].isVideo && attachments[index].ext.lowercased() != ".webm" && players[index] == nil {
+            if let url = attachments[index].imageURL(boardID: boardID) {
+                let player = AVPlayer(url: url)
+                let muted = mutedVideos[index] ?? !videoAudioEnabledByDefault
+                mutedVideos[index] = muted
+                player.isMuted = muted
+                player.automaticallyWaitsToMinimizeStalling = true
+                player.preroll(atRate: 1) { _ in }
+                players[index] = player
+            }
+        }
+        for (index, player) in players {
+            if index == currentIndex {
+                player.play()
+            } else {
+                player.pause()
+            }
+        }
+    }
+}
+
+private struct MediaPage: View {
+    let attachment: ImageAttachment
+    let boardID: String
+    let isNearby: Bool
+    let isCurrent: Bool
+    let player: AVPlayer?
+    let webMPlayer: VLCMediaPlayer?
+
+    @State private var thumbnail: Image?
+    @State private var imageData: Data?
+    @State private var loadFailed = false
+    @State private var zoom: CGFloat = 1
+    private let imageLoader = ImageLoader()
+
+    var body: some View {
+        ZStack {
+            Color.black
+            if isNearby {
+                if attachment.isVideo {
+                    if let webMPlayer {
+                        WebMVideoPage(player: webMPlayer, url: attachment.imageURL(boardID: boardID), isCurrent: isCurrent)
+                    } else if let player {
+                        MediaVideoPage(player: player, url: attachment.imageURL(boardID: boardID), thumbnail: thumbnail)
+                    } else {
+                        placeholder
+                    }
+                } else if let imageData {
+                    imageView(data: imageData)
+                } else {
+                    placeholder
+                }
+            }
+        }
+        .clipped()
+        .task(id: isNearby) {
+            guard isNearby else {
+                imageData = nil
+                thumbnail = nil
+                zoom = 1
+                return
+            }
             loadFailed = false
-            zoom = 1
-
-            // Load the JPEG thumbnail immediately so something is visible right away.
-            if let thumbURL = attachment.thumbnailURL(boardID: boardID),
-               let thumbData = try? await imageLoader.loadImageData(url: thumbURL) {
-                thumbnailImage = thumbData.platformImage.map(Image.init)
+            if let url = attachment.thumbnailURL(boardID: boardID),
+               let data = try? await imageLoader.loadImageData(url: url),
+               !Task.isCancelled {
+                thumbnail = data.platformImage.map(Image.init)
             }
-
-            // Videos cannot be decoded as images; the thumbnail + play overlay is enough.
-            if attachment.isVideo {
-                configureVideoPlayer(for: attachment)
-                return
-            }
-
-            guard let fullURL = attachment.imageURL(boardID: boardID) else {
-                loadFailed = true
-                return
-            }
-
+            guard !attachment.isVideo, !Task.isCancelled,
+                  let url = attachment.imageURL(boardID: boardID) else { return }
             do {
-                let data = try await imageLoader.loadImageData(url: fullURL)
-                // Verify the data is decodable for static images; GIF data is accepted as-is.
+                let data = try await imageLoader.loadImageData(url: url)
+                guard !Task.isCancelled else { return }
                 if attachment.mediaType == .image && PlatformImage(data: data) == nil {
-                    AppLogger.error("Unsupported image format: \(fullURL.lastPathComponent)")
                     loadFailed = true
                 } else {
-                    fullImageData = data
+                    imageData = data
                 }
             } catch {
-                AppLogger.error("Failed to load image \(fullURL.absoluteString): \(error.localizedDescription)")
-                loadFailed = true
+                if !Task.isCancelled { loadFailed = true }
             }
-
-            // Prefetch adjacent non-video items so navigation feels instant.
-            let adjacent = [-1, 1, 2].compactMap { offset -> URL? in
-                let idx = currentIndex + offset
-                guard attachments.indices.contains(idx),
-                      !attachments[idx].isVideo else { return nil }
-                return attachments[idx].imageURL(boardID: boardID)
-            }
-            imageLoader.prefetch(urls: adjacent)
-        }
-        .onDisappear {
-            resetVideoPlayer()
         }
     }
 
-    // MARK: - Sub-views
-
-    private var videoPlayIcon: some View {
-        Image(systemName: "play.circle.fill")
-            .font(.system(size: 72))
-            .foregroundStyle(.white.opacity(0.85))
-            .shadow(radius: 8)
-    }
-
-    @ViewBuilder
-    private func videoView() -> some View {
+    private var placeholder: some View {
         ZStack {
-            #if canImport(AVKit)
-            if let videoPlayer {
-                VideoPlayer(player: videoPlayer)
-                    .scaledToFit()
-            } else if let thumb = thumbnailImage {
-                thumb
-                    .resizable()
-                    .scaledToFit()
-                videoPlayIcon
+            if let thumbnail {
+                thumbnail.resizable().scaledToFit()
+            }
+            if loadFailed {
+                Text("Unable to load image").foregroundStyle(.white)
             } else {
-                videoPlayIcon
+                ProgressView().tint(.white)
             }
-            #else
-            if let thumb = thumbnailImage {
-                thumb
-                    .resizable()
-                    .scaledToFit()
-            }
-            videoPlayIcon
-            #endif
         }
     }
 
     @ViewBuilder
-    private func fullMediaView(data: Data, mediaType: ImageAttachment.MediaType) -> some View {
+    private func imageView(data: Data) -> some View {
         #if canImport(UIKit)
-        if mediaType == .animatedGIF {
+        if attachment.mediaType == .animatedGIF {
             AnimatedGIFView(data: data)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .scaleEffect(zoom)
                 .gesture(MagnificationGesture().onChanged { zoom = min(max($0, 1), 4) })
-        } else if let uiImage = UIImage(data: data) {
-            Image(uiImage: uiImage)
-                .resizable()
-                .scaledToFit()
+        } else if let image = UIImage(data: data) {
+            Image(uiImage: image).resizable().scaledToFit()
                 .scaleEffect(zoom)
                 .gesture(MagnificationGesture().onChanged { zoom = min(max($0, 1), 4) })
-        } else {
-            Text("Unable to load image").foregroundStyle(.white)
         }
         #elseif canImport(AppKit)
-        if mediaType == .animatedGIF {
+        if attachment.mediaType == .animatedGIF {
             AnimatedGIFView(data: data)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .scaleEffect(zoom)
                 .gesture(MagnificationGesture().onChanged { zoom = min(max($0, 1), 4) })
-        } else if let nsImage = NSImage(data: data) {
-            Image(nsImage: nsImage)
-                .resizable()
-                .scaledToFit()
+        } else if let image = NSImage(data: data) {
+            Image(nsImage: image).resizable().scaledToFit()
                 .scaleEffect(zoom)
                 .gesture(MagnificationGesture().onChanged { zoom = min(max($0, 1), 4) })
-        } else {
-            Text("Unable to load image").foregroundStyle(.white)
         }
         #endif
     }
+}
 
-    // MARK: - Navigation helpers
+private struct MediaVideoPage: View {
+    let player: AVPlayer
+    let url: URL?
+    let thumbnail: Image?
+    @State private var failed = false
 
-    private var canMoveNext: Bool { currentIndex < attachments.count - 1 }
-    private var canMovePrevious: Bool { currentIndex > 0 }
-
-    private func moveToNextImage() {
-        guard canMoveNext else { return }
-        currentIndex += 1
-    }
-
-    private func moveToPreviousImage() {
-        guard canMovePrevious else { return }
-        currentIndex -= 1
-    }
-
-    private func configureVideoPlayer(for attachment: ImageAttachment) {
-        guard let mediaURL = attachment.imageURL(boardID: boardID) else {
-            videoPlayer = nil
-            return
+    var body: some View {
+        ZStack {
+            if let thumbnail {
+                thumbnail.resizable().scaledToFit()
+            }
+            VideoPlayer(player: player)
+            if failed {
+                VStack(spacing: 12) {
+                    Text("Unable to play this video on this device.")
+                    if let url {
+                        Link("Open Video", destination: url)
+                    }
+                }
+                .foregroundStyle(.white)
+                .padding()
+                .background(.black.opacity(0.8), in: RoundedRectangle(cornerRadius: 12))
+            }
         }
-        videoPlayer = AVPlayer(url: mediaURL)
-    }
-
-    private func resetVideoPlayer() {
-        videoPlayer?.pause()
-        videoPlayer = nil
+        .task(id: player.currentItem) {
+            guard let item = player.currentItem else { return }
+            while !Task.isCancelled {
+                if item.status == .failed {
+                    failed = true
+                    break
+                }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
     }
 }
+
+private struct WebMVideoPage: View {
+    let player: VLCMediaPlayer
+    let url: URL?
+    let isCurrent: Bool
+
+    @State private var isPlaying = false
+    @State private var failed = false
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            VLCVideoSurface(player: player)
+            if failed {
+                VStack(spacing: 12) {
+                    Text("Unable to play this video on this device.")
+                    if let url {
+                        Link("Open Video", destination: url)
+                    }
+                }
+                .foregroundStyle(.white)
+                .padding()
+                .background(.black.opacity(0.8), in: RoundedRectangle(cornerRadius: 12))
+            } else if isCurrent {
+                Button {
+                    if isPlaying {
+                        player.pause()
+                        isPlaying = false
+                    } else {
+                        player.play()
+                        isPlaying = true
+                    }
+                } label: {
+                    Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                        .font(.title2)
+                        .foregroundStyle(.white)
+                        .padding(12)
+                        .background(.black.opacity(0.6), in: Circle())
+                }
+                .accessibilityLabel(isPlaying ? "Pause video" : "Play video")
+                .buttonStyle(.plain)
+                .padding(.bottom, 60)
+            }
+        }
+        .onChange(of: isCurrent, initial: true) { _, current in
+            if current {
+                player.play()
+                isPlaying = true
+            } else {
+                player.pause()
+                isPlaying = false
+            }
+        }
+        .onDisappear {
+            player.pause()
+            isPlaying = false
+        }
+        .task(id: isCurrent) {
+            guard isCurrent else { return }
+            while !Task.isCancelled {
+                if player.state == .error {
+                    failed = true
+                    isPlaying = false
+                    break
+                }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
+    }
+}
+
+#if canImport(UIKit)
+private struct VLCVideoSurface: UIViewRepresentable {
+    let player: VLCMediaPlayer
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .black
+        view.isUserInteractionEnabled = false
+        player.drawable = view
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        if player.drawable as? UIView !== view {
+            player.drawable = view
+        }
+    }
+}
+#elseif canImport(AppKit)
+private struct VLCVideoSurface: NSViewRepresentable {
+    let player: VLCMediaPlayer
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        player.drawable = view
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        if player.drawable as? NSView !== view {
+            player.drawable = view
+        }
+    }
+}
+#endif
 
 // MARK: - Animated GIF helper views
 
