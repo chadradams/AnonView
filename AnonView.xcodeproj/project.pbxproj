@@ -3,14 +3,10 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 71;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A00000000000000000000011 /* VLCKit-LGPL-2.1.txt in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* VLCKit-LGPL-2.1.txt */; };
-		A00000000000000000000012 /* VLCKit-LGPL-2.1.txt in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* VLCKit-LGPL-2.1.txt */; };
-		A00000000000000000000001 /* VLCKit in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000003 /* VLCKit */; };
-		A00000000000000000000002 /* VLCKit in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000004 /* VLCKit */; };
 		01B60DF50B0B5ABB76F3CDE5 /* ImageViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1597FEF608136581D0407F /* ImageViewer.swift */; };
 		054C598A75CBB3FD8E5278FF /* Thread.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02580009C812C498F85CF8EE /* Thread.swift */; };
 		124EF8B8CCDF4247C4B4B4DA /* NSFWFilterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A3FF206A455C2A85B6A9DB /* NSFWFilterService.swift */; };
@@ -27,8 +23,8 @@
 		43D79C657999E25570DC3940 /* BoardListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CF042BA74E09AFC552D92C4 /* BoardListViewModel.swift */; };
 		58DB02793805BAC4053C3691 /* AnonViewApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60FD3A9C8BAE95226AAE89B7 /* AnonViewApp.swift */; };
 		5DEE1884166DFEB5C66DED24 /* HTMLSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E75D254B6B02250938F0B /* HTMLSanitizer.swift */; };
-		5F0B36AA586EB4EF9D6C219A /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F7CBFB4D0A785944A5AF969 /* AppLogger.swift */; };
 		5EF5BAB96D6A8E7D0A089DAE /* AnonViewApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60FD3A9C8BAE95226AAE89B7 /* AnonViewApp.swift */; };
+		5F0B36AA586EB4EF9D6C219A /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F7CBFB4D0A785944A5AF969 /* AppLogger.swift */; };
 		60E4BA503D75201C191E1859 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 56B6EB73B650714F871F1B5F /* Foundation.framework */; };
 		6420178276FCB54DB4470516 /* NSFWFilterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A3FF206A455C2A85B6A9DB /* NSFWFilterService.swift */; };
 		6BF4DEB8E33068DCAFAD09D6 /* ThreadListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC41C84846B78476D77C1201 /* ThreadListViewModel.swift */; };
@@ -43,6 +39,10 @@
 		8CC91A5C47B31C1284B28B0D /* RemoteImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC081B81C731986439C20AEC /* RemoteImageView.swift */; };
 		9B6B3584449371320428002E /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6BD51198CCCEC71628AA0148 /* Cocoa.framework */; };
 		9C2E802ABD9C48F51EBBAF38 /* CacheManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1232C369D3BD525EB8EDA613 /* CacheManager.swift */; };
+		A00000000000000000000001 /* VLCKit in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000003 /* VLCKit */; };
+		A00000000000000000000002 /* VLCKit in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000004 /* VLCKit */; };
+		A00000000000000000000011 /* VLCKit-LGPL-2.1.txt in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* VLCKit-LGPL-2.1.txt */; };
+		A00000000000000000000012 /* VLCKit-LGPL-2.1.txt in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* VLCKit-LGPL-2.1.txt */; };
 		A1C71487A56E58B71A8D64AD /* ThreadListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C54F02DB96946FEEF9B205AB /* ThreadListView.swift */; };
 		A807219CD0507763817B6E88 /* ImageAttachment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416E1A8B514004BE252CBC2A /* ImageAttachment.swift */; };
 		B725494E6DA676B952DFDC12 /* HTMLSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E75D254B6B02250938F0B /* HTMLSanitizer.swift */; };
@@ -60,18 +60,17 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A00000000000000000000013 /* VLCKit-LGPL-2.1.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "VLCKit-LGPL-2.1.txt"; path = "Sources/AnonView/Resources/VLCKit-LGPL-2.1.txt"; sourceTree = "<group>"; };
 		02580009C812C498F85CF8EE /* Thread.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Thread.swift; path = Sources/AnonView/Models/Thread.swift; sourceTree = "<group>"; };
 		1232C369D3BD525EB8EDA613 /* CacheManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CacheManager.swift; path = Sources/AnonView/Services/CacheManager.swift; sourceTree = "<group>"; };
 		387F583F7AC603A305A240E9 /* Post.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Post.swift; path = Sources/AnonView/Models/Post.swift; sourceTree = "<group>"; };
 		3F65E12EDFAE41CE735A9D7C /* ThreadDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ThreadDetailView.swift; path = Sources/AnonView/Views/ThreadDetailView.swift; sourceTree = "<group>"; };
 		416E1A8B514004BE252CBC2A /* ImageAttachment.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ImageAttachment.swift; path = Sources/AnonView/Models/ImageAttachment.swift; sourceTree = "<group>"; };
-		45DB15E16BF7F26A1D1ED94A /* AnonView macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "AnonView macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		45DB15E16BF7F26A1D1ED94A /* AnonView.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AnonView.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4908314A79FA3411B0D7A786 /* APIClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = APIClient.swift; path = Sources/AnonView/Services/APIClient.swift; sourceTree = "<group>"; };
 		4D45B9E1065338AA23377816 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Sources/AnonView/App/Assets.xcassets; sourceTree = "<group>"; };
 		56B6EB73B650714F871F1B5F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		5ED490810E5E707B51C22B34 /* SettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SettingsView.swift; path = Sources/AnonView/Views/SettingsView.swift; sourceTree = "<group>"; };
-		5FDF1C1DF923A4D2CC79C0C4 /* AnonView iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "AnonView iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		5FDF1C1DF923A4D2CC79C0C4 /* AnonView.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AnonView.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		60FD3A9C8BAE95226AAE89B7 /* AnonViewApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AnonViewApp.swift; path = Sources/AnonView/App/AnonViewApp.swift; sourceTree = "<group>"; };
 		6BD51198CCCEC71628AA0148 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.0.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
 		6F7CBFB4D0A785944A5AF969 /* AppLogger.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppLogger.swift; path = Sources/AnonView/Utilities/AppLogger.swift; sourceTree = "<group>"; };
@@ -80,6 +79,7 @@
 		92A8F527827A0603613ED44A /* Info-macOS.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = "Info-macOS.plist"; path = "Sources/AnonView/App/Info-macOS.plist"; sourceTree = "<group>"; };
 		9595AE9542311B9232A7A393 /* AnonView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AnonView.swift; path = Sources/AnonView/AnonView.swift; sourceTree = "<group>"; };
 		9CF042BA74E09AFC552D92C4 /* BoardListViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BoardListViewModel.swift; path = Sources/AnonView/ViewModels/BoardListViewModel.swift; sourceTree = "<group>"; };
+		A00000000000000000000013 /* VLCKit-LGPL-2.1.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "VLCKit-LGPL-2.1.txt"; path = "Sources/AnonView/Resources/VLCKit-LGPL-2.1.txt"; sourceTree = "<group>"; };
 		AC081B81C731986439C20AEC /* RemoteImageView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RemoteImageView.swift; path = Sources/AnonView/Views/RemoteImageView.swift; sourceTree = "<group>"; };
 		ADA8DB57884DD4CA2F68EAFE /* BoardListView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BoardListView.swift; path = Sources/AnonView/Views/BoardListView.swift; sourceTree = "<group>"; };
 		B17E75D254B6B02250938F0B /* HTMLSanitizer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HTMLSanitizer.swift; path = Sources/AnonView/Utilities/HTMLSanitizer.swift; sourceTree = "<group>"; };
@@ -193,8 +193,8 @@
 		C96B441FAD088B0CCE1E51BB /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				5FDF1C1DF923A4D2CC79C0C4 /* AnonView iOS.app */,
-				45DB15E16BF7F26A1D1ED94A /* AnonView macOS.app */,
+				5FDF1C1DF923A4D2CC79C0C4 /* AnonView.app */,
+				45DB15E16BF7F26A1D1ED94A /* AnonView.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -262,9 +262,11 @@
 			dependencies = (
 			);
 			name = "AnonView iOS";
-			packageProductDependencies = ( A00000000000000000000003 /* VLCKit */, );
+			packageProductDependencies = (
+				A00000000000000000000003 /* VLCKit */,
+			);
 			productName = "AnonView iOS";
-			productReference = 5FDF1C1DF923A4D2CC79C0C4 /* AnonView iOS.app */;
+			productReference = 5FDF1C1DF923A4D2CC79C0C4 /* AnonView.app */;
 			productType = "com.apple.product-type.application";
 		};
 		6DA14F7AF787111A1884BEE2 /* AnonView macOS */ = {
@@ -280,9 +282,11 @@
 			dependencies = (
 			);
 			name = "AnonView macOS";
-			packageProductDependencies = ( A00000000000000000000004 /* VLCKit */, );
+			packageProductDependencies = (
+				A00000000000000000000004 /* VLCKit */,
+			);
 			productName = "AnonView macOS";
-			productReference = 45DB15E16BF7F26A1D1ED94A /* AnonView macOS.app */;
+			productReference = 45DB15E16BF7F26A1D1ED94A /* AnonView.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -291,8 +295,9 @@
 		66967E268845B64391E39E78 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
+				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 1600;
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 2720;
 			};
 			buildConfigurationList = B794FF717572D96C8EDF711E /* Build configuration list for PBXProject "AnonView" */;
 			compatibilityVersion = "Xcode 16.0";
@@ -303,9 +308,9 @@
 				Base,
 			);
 			mainGroup = 4E20AF47B561AFB39BDC1475;
-			packageReferences = ( A00000000000000000000005 /* XCRemoteSwiftPackageReference "vlckit" */, );
-			minimizedProjectReferenceProxies = 0;
-			preferredProjectObjectVersion = 77;
+			packageReferences = (
+				A00000000000000000000005 /* XCRemoteSwiftPackageReference "vlckit" */,
+			);
 			productRefGroup = C96B441FAD088B0CCE1E51BB /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -396,19 +401,6 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		A00000000000000000000005 /* XCRemoteSwiftPackageReference "vlckit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/videolan/vlckit.git";
-			requirement = { kind = revision; revision = b6c74182c7b73b497b0072ac6730a290508881ec; };
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		A00000000000000000000003 /* VLCKit */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000005 /* XCRemoteSwiftPackageReference "vlckit" */; productName = VLCKit; };
-		A00000000000000000000004 /* VLCKit */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000005 /* XCRemoteSwiftPackageReference "vlckit" */; productName = VLCKit; };
-/* End XCSwiftPackageProductDependency section */
-
 /* Begin XCBuildConfiguration section */
 		38CAED77A6D57BFBF843E485 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -418,9 +410,13 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Sources/AnonView/App/Info-macOS.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chadradams.AnonView.macos;
@@ -439,9 +435,13 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Sources/AnonView/App/Info-macOS.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chadradams.AnonView.macos;
@@ -485,9 +485,11 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -498,8 +500,8 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 			};
@@ -515,7 +517,10 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Sources/AnonView/App/Info-iOS.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chadradams.AnonView.ios;
 				PRODUCT_NAME = AnonView;
@@ -537,7 +542,10 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Sources/AnonView/App/Info-iOS.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chadradams.AnonView.ios;
 				PRODUCT_NAME = AnonView;
@@ -581,9 +589,11 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -601,8 +611,8 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -639,6 +649,30 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A00000000000000000000005 /* XCRemoteSwiftPackageReference "vlckit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/videolan/vlckit.git";
+			requirement = {
+				kind = revision;
+				revision = b6c74182c7b73b497b0072ac6730a290508881ec;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A00000000000000000000003 /* VLCKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000000005 /* XCRemoteSwiftPackageReference "vlckit" */;
+			productName = VLCKit;
+		};
+		A00000000000000000000004 /* VLCKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000000005 /* XCRemoteSwiftPackageReference "vlckit" */;
+			productName = VLCKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 66967E268845B64391E39E78 /* Project object */;
 }
