@@ -19,6 +19,7 @@ public struct AnonViewApp: App {
     @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var appDelegate
     #endif
 
+    @AppStorage("appTheme") private var appTheme: AppTheme = .system
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedBoard: Board?
     @State private var selectedThread: ThreadSummary?
@@ -36,6 +37,7 @@ public struct AnonViewApp: App {
                 SplitRootView(selectedBoard: $selectedBoard, selectedThread: $selectedThread)
                 #endif
             }
+            .preferredColorScheme(appTheme.colorScheme)
             .onAppear {
                 Task(priority: .utility) {
                     cacheManager.clearMemoryCache()
@@ -64,6 +66,7 @@ public struct AnonViewApp: App {
         Settings {
             NavigationStack { SettingsView() }
                 .frame(minWidth: 520, minHeight: 360)
+                .preferredColorScheme(appTheme.colorScheme)
         }
         #endif
     }
