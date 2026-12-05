@@ -6,7 +6,7 @@ public struct ThreadListView: View {
     private let selection: Binding<ThreadSummary?>?
     @StateObject private var viewModel: ThreadListViewModel
     @State private var searchText = ""
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 2)
+    private let columns = [GridItem(.adaptive(minimum: 170), spacing: 12)]
 
     public init(board: Board, selection: Binding<ThreadSummary?>? = nil) {
         self.board = board
@@ -46,6 +46,16 @@ public struct ThreadListView: View {
         }
         .task { await viewModel.loadThreads() }
         .refreshable { await viewModel.loadThreads(forceRefresh: true) }
+        #if os(macOS)
+        .toolbar {
+            Button {
+                Task { await viewModel.loadThreads(forceRefresh: true) }
+            } label: {
+                Label("Refresh", systemImage: "arrow.clockwise")
+            }
+            .disabled(viewModel.isLoading)
+        }
+        #endif
     }
 
     private func threadCard(_ thread: ThreadSummary, isSelected: Bool) -> some View {

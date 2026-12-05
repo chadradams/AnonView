@@ -19,9 +19,8 @@ public struct AnonViewApp: App {
     @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var appDelegate
     #endif
 
+    @AppStorage("appTheme") private var appTheme: AppTheme = .system
     @Environment(\.scenePhase) private var scenePhase
-    @State private var selectedBoard: Board?
-    @State private var selectedThread: ThreadSummary?
     @State private var backgroundedAt: Date?
     private let cacheManager = CacheManager.shared
 
@@ -33,9 +32,10 @@ public struct AnonViewApp: App {
                 #if os(iOS)
                 IOSRootView()
                 #else
-                SplitRootView(selectedBoard: $selectedBoard, selectedThread: $selectedThread)
+                SplitRootView()
                 #endif
             }
+            .preferredColorScheme(appTheme.colorScheme)
             .onAppear {
                 Task(priority: .utility) {
                     cacheManager.clearMemoryCache()
@@ -64,14 +64,15 @@ public struct AnonViewApp: App {
         Settings {
             NavigationStack { SettingsView() }
                 .frame(minWidth: 520, minHeight: 360)
+                .preferredColorScheme(appTheme.colorScheme)
         }
         #endif
     }
 }
 
 private struct SplitRootView: View {
-    @Binding var selectedBoard: Board?
-    @Binding var selectedThread: ThreadSummary?
+    @State private var selectedBoard: Board?
+    @State private var selectedThread: ThreadSummary?
 
     var body: some View {
         NavigationSplitView {

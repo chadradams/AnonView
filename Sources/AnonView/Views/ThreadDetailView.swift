@@ -31,23 +31,7 @@ public struct ThreadDetailView: View {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     ForEach(viewModel.posts) { post in
                         VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Text(post.author ?? "Anonymous")
-                                    .font(.subheadline.weight(.semibold))
-                                Spacer()
-                                if let originalURL = URL(string: "https://boards.4chan.org/\(board.id)/thread/\(threadID)#p\(post.id)") {
-                                    Link(destination: originalURL) {
-                                        Text("Original")
-                                            .font(.caption.weight(.semibold))
-                                    }
-                                }
-                                Text(Date(timeIntervalSince1970: post.timestamp), style: .time)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                Text("#\(post.id)")
-                                    .font(.caption.monospaced())
-                                    .foregroundStyle(.secondary)
-                            }
+                            PostHeader(post: post, boardID: board.id, threadID: threadID)
 
                             if let comment = post.comment, !comment.isEmpty {
                                 if let parsed = try? AttributedString(markdown: comment.commentMarkdown) {
@@ -64,22 +48,25 @@ public struct ThreadDetailView: View {
                                 let shouldBlur = nsfwFilter.blurNSFWImages &&
                                     nsfwFilter.isNSFW(boardID: board.id, boardIsWorksafe: board.isWorksafe, spoiler: post.spoiler, subject: post.subject)
 
-                                RemoteImageView(url: thumbURL)
-                                    .frame(maxWidth: 240, minHeight: 120, maxHeight: 180)
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                                    .blur(radius: shouldBlur ? 14 : 0)
-                                    .overlay {
-                                        if shouldBlur {
-                                            Text("Tap to reveal")
-                                                .font(.caption)
-                                                .foregroundStyle(.white)
-                                                .padding(8)
-                                                .background(.black.opacity(0.65), in: Capsule())
+                                Button {
+                                    selectedImageIndex = attachments.firstIndex(of: attachment)
+                                } label: {
+                                    RemoteImageView(url: thumbURL)
+                                        .frame(maxWidth: 240, minHeight: 120, maxHeight: 180)
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                        .blur(radius: shouldBlur ? 14 : 0)
+                                        .overlay {
+                                            if shouldBlur {
+                                                Text("Tap to reveal")
+                                                    .font(.caption)
+                                                    .foregroundStyle(.white)
+                                                    .padding(8)
+                                                    .background(.black.opacity(0.65), in: Capsule())
+                                            }
                                         }
-                                    }
-                                    .onTapGesture {
-                                        selectedImageIndex = attachments.firstIndex(of: attachment)
-                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Open attachment")
                             }
 
                             Divider()
@@ -107,6 +94,16 @@ public struct ThreadDetailView: View {
         }
         .task { await viewModel.loadPosts() }
         .refreshable { await viewModel.loadPosts(forceRefresh: true) }
+        #if os(macOS)
+        .toolbar {
+            Button {
+                Task { await viewModel.loadPosts(forceRefresh: true) }
+            } label: {
+                Label("Refresh", systemImage: "arrow.clockwise")
+            }
+            .disabled(viewModel.isLoading)
+        }
+        #endif
         .environment(\.openURL, OpenURLAction { url in
             if let postID = postIDToScroll(for: url) {
                 AppLogger.info("Navigating to linked post #\(postID)")
@@ -143,6 +140,58 @@ public struct ThreadDetailView: View {
         }
 
         return nil
+    }
+}
+
+private struct PostHeader: View {
+    let post: Post
+    let boardID: String
+    let threadID: Int
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                author
+                Spacer(minLength: 8)
+                metadata
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                author
+                ViewThatFits(in: .horizontal) {
+                    metadata
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let url = URL(string: "https://boards.4chan.org/\(boardID)/thread/\(threadID)#p\(post.id)") {
+                            Link("Original", destination: url)
+                                .fontWeight(.semibold)
+                        }
+                        Text(Date(timeIntervalSince1970: post.timestamp), style: .time)
+                        Text("#\(post.id)")
+                            .monospaced()
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private var author: some View {
+        Text(post.author ?? "Anonymous")
+            .font(.subheadline.weight(.semibold))
+    }
+
+    private var metadata: some View {
+        HStack {
+            if let url = URL(string: "https://boards.4chan.org/\(boardID)/thread/\(threadID)#p\(post.id)") {
+                Link("Original", destination: url)
+                    .font(.caption.weight(.semibold))
+            }
+            Text(Date(timeIntervalSince1970: post.timestamp), style: .time)
+            Text("#\(post.id)")
+                .monospaced()
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 }
 

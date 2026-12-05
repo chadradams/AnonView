@@ -1,7 +1,22 @@
 #if canImport(SwiftUI)
 import SwiftUI
 
+enum AppTheme: String {
+    case system
+    case light
+    case dark
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}
+
 public struct SettingsView: View {
+    @AppStorage("appTheme") private var appTheme: AppTheme = .system
     @State private var blurNSFW = NSFWFilterService().blurNSFWImages
     @AppStorage("videoAudioEnabledByDefault") private var videoAudioEnabledByDefault = false
     private let filterService = NSFWFilterService()
@@ -13,6 +28,12 @@ public struct SettingsView: View {
 
     public var body: some View {
         Form {
+            Picker("Theme", selection: $appTheme) {
+                Text("System").tag(AppTheme.system)
+                Text("Light").tag(AppTheme.light)
+                Text("Dark").tag(AppTheme.dark)
+            }
+
             Toggle("Blur NSFW Images", isOn: $blurNSFW)
                 .onChange(of: blurNSFW) { _, newValue in
                     filterService.blurNSFWImages = newValue

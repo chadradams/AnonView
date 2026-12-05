@@ -64,6 +64,16 @@ public struct BoardListView: View {
         }
         .task { await viewModel.loadBoards() }
         .refreshable { await viewModel.loadBoards(forceRefresh: true) }
+        #if os(macOS)
+        .toolbar {
+            Button {
+                Task { await viewModel.loadBoards(forceRefresh: true) }
+            } label: {
+                Label("Refresh", systemImage: "arrow.clockwise")
+            }
+            .disabled(viewModel.isLoading)
+        }
+        #endif
     }
 
     private func navigationRow(_ board: Board, isFavorite: Bool) -> some View {

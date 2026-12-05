@@ -29,6 +29,7 @@ swift test
 
 ## Configuration
 
+- The Xcode app targets use `Info-iOS.plist` and `Info-macOS.plist` in `Sources/AnonView/App`; their bundle identifiers and versions come from Xcode build settings. The separate `Info.plist` is embedded by the Swift package executable and must be updated separately when its metadata changes.
 - No API keys or environment variables are required.
 - The app uses the public 4chan JSON API (`https://a.4cdn.org`), so outbound network access is required.
 - NSFW image blurring is enabled by default and can be toggled in **Settings → Blur NSFW Images**.

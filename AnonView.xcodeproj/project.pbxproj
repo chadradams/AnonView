@@ -26,6 +26,8 @@
 		5EF5BAB96D6A8E7D0A089DAE /* AnonViewApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60FD3A9C8BAE95226AAE89B7 /* AnonViewApp.swift */; };
 		5F0B36AA586EB4EF9D6C219A /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F7CBFB4D0A785944A5AF969 /* AppLogger.swift */; };
 		60E4BA503D75201C191E1859 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 56B6EB73B650714F871F1B5F /* Foundation.framework */; };
+		6301163930C4816000C63503 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6301163830C4816000C63503 /* PrivacyInfo.xcprivacy */; };
+		6301163A30C4816000C63503 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6301163830C4816000C63503 /* PrivacyInfo.xcprivacy */; };
 		6420178276FCB54DB4470516 /* NSFWFilterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A3FF206A455C2A85B6A9DB /* NSFWFilterService.swift */; };
 		6BF4DEB8E33068DCAFAD09D6 /* ThreadListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC41C84846B78476D77C1201 /* ThreadListViewModel.swift */; };
 		6CD968CCC555D3A64276CFFE /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4908314A79FA3411B0D7A786 /* APIClient.swift */; };
@@ -72,6 +74,7 @@
 		5ED490810E5E707B51C22B34 /* SettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SettingsView.swift; path = Sources/AnonView/Views/SettingsView.swift; sourceTree = "<group>"; };
 		5FDF1C1DF923A4D2CC79C0C4 /* AnonView.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AnonView.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		60FD3A9C8BAE95226AAE89B7 /* AnonViewApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AnonViewApp.swift; path = Sources/AnonView/App/AnonViewApp.swift; sourceTree = "<group>"; };
+		6301163830C4816000C63503 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		6BD51198CCCEC71628AA0148 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.0.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
 		6F7CBFB4D0A785944A5AF969 /* AppLogger.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppLogger.swift; path = Sources/AnonView/Utilities/AppLogger.swift; sourceTree = "<group>"; };
 		7C1597FEF608136581D0407F /* ImageViewer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ImageViewer.swift; path = Sources/AnonView/Views/ImageViewer.swift; sourceTree = "<group>"; };
@@ -222,6 +225,7 @@
 				5CF83F7C80917F9186B5D3C8 /* Utilities */,
 				9CFFD41AA7588CF083D3931A /* ViewModels */,
 				8C03906DC30E53C432A2FE6D /* Views */,
+				6301163830C4816000C63503 /* PrivacyInfo.xcprivacy */,
 			);
 			name = AnonView;
 			sourceTree = "<group>";
@@ -326,6 +330,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6301163930C4816000C63503 /* PrivacyInfo.xcprivacy in Resources */,
 				35CB86F91F9718D58E5BBCA6 /* Assets.xcassets in Resources */,
 				A00000000000000000000011 /* VLCKit-LGPL-2.1.txt in Resources */,
 			);
@@ -335,6 +340,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6301163A30C4816000C63503 /* PrivacyInfo.xcprivacy in Resources */,
 				2141045FE939B153246A3470 /* Assets.xcassets in Resources */,
 				A00000000000000000000012 /* VLCKit-LGPL-2.1.txt in Resources */,
 			);
@@ -411,6 +417,9 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Sources/AnonView/App/Info-macOS.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -436,6 +445,9 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Sources/AnonView/App/Info-macOS.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -514,6 +526,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5APF4N7EEU;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Sources/AnonView/App/Info-iOS.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -539,6 +552,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5APF4N7EEU;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Sources/AnonView/App/Info-iOS.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

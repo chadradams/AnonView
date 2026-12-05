@@ -20,6 +20,9 @@ public struct ImageViewer: View {
     @State private var players: [Int: AVPlayer] = [:]
     @State private var webMPlayers: [Int: VLCMediaPlayer] = [:]
     @State private var mutedVideos: [Int: Bool] = [:]
+    #if os(macOS)
+    @FocusState private var viewerFocused: Bool
+    #endif
 
     public var body: some View {
         ZStack {
@@ -52,15 +55,6 @@ public struct ImageViewer: View {
             }
 
             VStack {
-                HStack {
-                    Spacer()
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark.circle.fill").font(.title2)
-                    }
-                    .accessibilityLabel("Close")
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.white)
-                }
                 if let index = currentIndex, attachments.indices.contains(index),
                    attachments[index].isVideo,
                    players[index] != nil || webMPlayers[index] != nil {
@@ -80,38 +74,6 @@ public struct ImageViewer: View {
                     }
                 }
                 Spacer()
-                if !attachments.isEmpty {
-                    HStack {
-                        Button {
-                            if let index = currentIndex, index > 0 {
-                                withAnimation { currentIndex = index - 1 }
-                            }
-                        } label: {
-                            Image(systemName: "chevron.down.circle.fill").font(.largeTitle)
-                        }
-                        .accessibilityLabel("Previous media")
-                        .disabled((currentIndex ?? 0) <= 0)
-
-                        Spacer()
-                        Text("\((currentIndex ?? 0) + 1)/\(attachments.count)")
-                            .font(.caption.monospacedDigit())
-                            .padding(8)
-                            .background(.black.opacity(0.5), in: Capsule())
-                        Spacer()
-
-                        Button {
-                            if let index = currentIndex, index < attachments.count - 1 {
-                                withAnimation { currentIndex = index + 1 }
-                            }
-                        } label: {
-                            Image(systemName: "chevron.up.circle.fill").font(.largeTitle)
-                        }
-                        .accessibilityLabel("Next media")
-                        .disabled((currentIndex ?? 0) >= attachments.count - 1)
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.white)
-                }
             }
             .padding(16)
         }
@@ -125,7 +87,29 @@ public struct ImageViewer: View {
                     }
                 }
         )
+        #if os(macOS)
+        .focusable()
+        .focused($viewerFocused)
+        .onMoveCommand { direction in
+            guard let index = currentIndex else { return }
+            let nextIndex: Int
+            switch direction {
+            case .up: nextIndex = index - 1
+            case .down: nextIndex = index + 1
+            default: return
+            }
+            guard attachments.indices.contains(nextIndex) else { return }
+            withAnimation { currentIndex = nextIndex }
+        }
+        .onKeyPress(.escape) {
+            dismiss()
+            return .handled
+        }
+        #endif
         .onAppear {
+            #if os(macOS)
+            viewerFocused = true
+            #endif
             guard !attachments.isEmpty else { return }
             currentIndex = min(max(initialIndex, 0), attachments.count - 1)
             updatePlayers()
@@ -302,7 +286,7 @@ private struct MediaVideoPage: View {
             if let thumbnail {
                 thumbnail.resizable().scaledToFit()
             }
-            VideoPlayer(player: player)
+            VideoSurface(player: player)
             if failed {
                 VStack(spacing: 12) {
                     Text("Unable to play this video on this device.")
@@ -333,7 +317,6 @@ private struct WebMVideoPage: View {
     let url: URL?
     let isCurrent: Bool
 
-    @State private var isPlaying = false
     @State private var failed = false
 
     var body: some View {
@@ -349,46 +332,23 @@ private struct WebMVideoPage: View {
                 .foregroundStyle(.white)
                 .padding()
                 .background(.black.opacity(0.8), in: RoundedRectangle(cornerRadius: 12))
-            } else if isCurrent {
-                Button {
-                    if isPlaying {
-                        player.pause()
-                        isPlaying = false
-                    } else {
-                        player.play()
-                        isPlaying = true
-                    }
-                } label: {
-                    Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                        .font(.title2)
-                        .foregroundStyle(.white)
-                        .padding(12)
-                        .background(.black.opacity(0.6), in: Circle())
-                }
-                .accessibilityLabel(isPlaying ? "Pause video" : "Play video")
-                .buttonStyle(.plain)
-                .padding(.bottom, 60)
             }
         }
         .onChange(of: isCurrent, initial: true) { _, current in
             if current {
                 player.play()
-                isPlaying = true
             } else {
                 player.pause()
-                isPlaying = false
             }
         }
         .onDisappear {
             player.pause()
-            isPlaying = false
         }
         .task(id: isCurrent) {
             guard isCurrent else { return }
             while !Task.isCancelled {
                 if player.state == .error {
                     failed = true
-                    isPlaying = false
                     break
                 }
                 try? await Task.sleep(for: .milliseconds(500))
@@ -396,6 +356,39 @@ private struct WebMVideoPage: View {
         }
     }
 }
+
+#if canImport(UIKit)
+private struct VideoSurface: UIViewControllerRepresentable {
+    let player: AVPlayer
+
+    func makeUIViewController(context: Context) -> AVPlayerViewController {
+        let controller = AVPlayerViewController()
+        controller.showsPlaybackControls = false
+        controller.player = player
+        controller.view.isUserInteractionEnabled = false
+        return controller
+    }
+
+    func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {
+        controller.player = player
+    }
+}
+#elseif canImport(AppKit)
+private struct VideoSurface: NSViewRepresentable {
+    let player: AVPlayer
+
+    func makeNSView(context: Context) -> AVPlayerView {
+        let view = AVPlayerView()
+        view.controlsStyle = .none
+        view.player = player
+        return view
+    }
+
+    func updateNSView(_ view: AVPlayerView, context: Context) {
+        view.player = player
+    }
+}
+#endif
 
 #if canImport(UIKit)
 private struct VLCVideoSurface: UIViewRepresentable {
