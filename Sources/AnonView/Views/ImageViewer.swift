@@ -81,11 +81,36 @@ public struct ImageViewer: View {
                 }
                 Spacer()
                 if !attachments.isEmpty {
-                    Text("\((currentIndex ?? 0) + 1)/\(attachments.count)")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.white)
-                        .padding(8)
-                        .background(.black.opacity(0.5), in: Capsule())
+                    HStack {
+                        Button {
+                            if let index = currentIndex, index > 0 {
+                                withAnimation { currentIndex = index - 1 }
+                            }
+                        } label: {
+                            Image(systemName: "chevron.down.circle.fill").font(.largeTitle)
+                        }
+                        .accessibilityLabel("Previous media")
+                        .disabled((currentIndex ?? 0) <= 0)
+
+                        Spacer()
+                        Text("\((currentIndex ?? 0) + 1)/\(attachments.count)")
+                            .font(.caption.monospacedDigit())
+                            .padding(8)
+                            .background(.black.opacity(0.5), in: Capsule())
+                        Spacer()
+
+                        Button {
+                            if let index = currentIndex, index < attachments.count - 1 {
+                                withAnimation { currentIndex = index + 1 }
+                            }
+                        } label: {
+                            Image(systemName: "chevron.up.circle.fill").font(.largeTitle)
+                        }
+                        .accessibilityLabel("Next media")
+                        .disabled((currentIndex ?? 0) >= attachments.count - 1)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.white)
                 }
             }
             .padding(16)
