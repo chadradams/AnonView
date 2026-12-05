@@ -21,8 +21,6 @@ public struct AnonViewApp: App {
 
     @AppStorage("appTheme") private var appTheme: AppTheme = .system
     @Environment(\.scenePhase) private var scenePhase
-    @State private var selectedBoard: Board?
-    @State private var selectedThread: ThreadSummary?
     @State private var backgroundedAt: Date?
     private let cacheManager = CacheManager.shared
 
@@ -34,7 +32,7 @@ public struct AnonViewApp: App {
                 #if os(iOS)
                 IOSRootView()
                 #else
-                SplitRootView(selectedBoard: $selectedBoard, selectedThread: $selectedThread)
+                SplitRootView()
                 #endif
             }
             .preferredColorScheme(appTheme.colorScheme)
@@ -73,8 +71,8 @@ public struct AnonViewApp: App {
 }
 
 private struct SplitRootView: View {
-    @Binding var selectedBoard: Board?
-    @Binding var selectedThread: ThreadSummary?
+    @State private var selectedBoard: Board?
+    @State private var selectedThread: ThreadSummary?
 
     var body: some View {
         NavigationSplitView {

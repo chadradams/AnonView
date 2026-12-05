@@ -20,6 +20,9 @@ public struct ImageViewer: View {
     @State private var players: [Int: AVPlayer] = [:]
     @State private var webMPlayers: [Int: VLCMediaPlayer] = [:]
     @State private var mutedVideos: [Int: Bool] = [:]
+    #if os(macOS)
+    @FocusState private var viewerFocused: Bool
+    #endif
 
     public var body: some View {
         ZStack {
@@ -84,7 +87,29 @@ public struct ImageViewer: View {
                     }
                 }
         )
+        #if os(macOS)
+        .focusable()
+        .focused($viewerFocused)
+        .onMoveCommand { direction in
+            guard let index = currentIndex else { return }
+            let nextIndex: Int
+            switch direction {
+            case .up: nextIndex = index - 1
+            case .down: nextIndex = index + 1
+            default: return
+            }
+            guard attachments.indices.contains(nextIndex) else { return }
+            withAnimation { currentIndex = nextIndex }
+        }
+        .onKeyPress(.escape) {
+            dismiss()
+            return .handled
+        }
+        #endif
         .onAppear {
+            #if os(macOS)
+            viewerFocused = true
+            #endif
             guard !attachments.isEmpty else { return }
             currentIndex = min(max(initialIndex, 0), attachments.count - 1)
             updatePlayers()
