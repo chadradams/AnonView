@@ -6,6 +6,8 @@ public struct ThreadListView: View {
     private let selection: Binding<ThreadSummary?>?
     @StateObject private var viewModel: ThreadListViewModel
     @State private var searchText = ""
+    @AppStorage(NSFWFilterService.blurSettingKey) private var blurNSFW = true
+    private let nsfwFilter = NSFWFilterService()
     private let columns = [GridItem(.adaptive(minimum: 170), spacing: 12)]
 
     public init(board: Board, selection: Binding<ThreadSummary?>? = nil) {
@@ -41,7 +43,19 @@ public struct ThreadListView: View {
             if viewModel.isLoading {
                 ProgressView()
             } else if let errorMessage = viewModel.errorMessage {
-                ContentUnavailableView(errorMessage, systemImage: "exclamationmark.triangle")
+                ContentUnavailableView {
+                    Label("Unable to Load Threads", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(errorMessage)
+                } actions: {
+                    Button("Retry") { Task { await viewModel.loadThreads(forceRefresh: true) } }
+                }
+            } else if viewModel.filteredThreads(matching: searchText).isEmpty {
+                if searchText.isEmpty {
+                    ContentUnavailableView("No Threads", systemImage: "text.bubble")
+                } else {
+                    ContentUnavailableView.search(text: searchText)
+                }
             }
         }
         .task { await viewModel.loadThreads() }
@@ -75,6 +89,8 @@ public struct ThreadListView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 150)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .blur(radius: blurNSFW && nsfwFilter.isNSFW(boardID: board.id, boardIsWorksafe: board.isWorksafe, spoiler: thread.spoiler, subject: thread.subject) ? 14 : 0)
+                        .clipped()
                     Label("\(thread.imageCount)", systemImage: "photo")
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 8)

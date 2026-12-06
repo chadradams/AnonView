@@ -48,12 +48,35 @@ public struct SettingsView: View {
             }
 
             NavigationLink {
+                AboutView()
+            } label: {
+                Label("About", systemImage: "info.circle")
+            }
+
+            NavigationLink {
                 LicensesView()
             } label: {
                 Label("Licenses", systemImage: "doc.text")
             }
         }
         .navigationTitle("Settings")
+    }
+}
+
+private struct AboutView: View {
+    var body: some View {
+        List {
+            Section("Author") {
+                Text("Chad Adams")
+                if let url = URL(string: "https://github.com/chadradams") {
+                    Link("GitHub", destination: url)
+                }
+                if let url = URL(string: "https://www.linkedin.com/in/chadradams") {
+                    Link("LinkedIn", destination: url)
+                }
+            }
+        }
+        .navigationTitle("About")
     }
 }
 

@@ -59,7 +59,13 @@ public struct BoardListView: View {
             if viewModel.isLoading {
                 ProgressView()
             } else if let errorMessage = viewModel.errorMessage {
-                ContentUnavailableView(errorMessage, systemImage: "exclamationmark.triangle")
+                ContentUnavailableView {
+                    Label("Unable to Load Boards", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(errorMessage)
+                } actions: {
+                    Button("Retry") { Task { await viewModel.loadBoards(forceRefresh: true) } }
+                }
             }
         }
         .task { await viewModel.loadBoards() }

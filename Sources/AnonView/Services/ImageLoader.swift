@@ -20,7 +20,10 @@ public struct ImageLoader: Sendable {
         }
 
         AppLogger.info("Downloading image: \(url.absoluteString)")
-        let (data, _) = try await session.data(from: url)
+        let (data, response) = try await session.data(from: url)
+        guard let http = response as? HTTPURLResponse, 200..<300 ~= http.statusCode else {
+            throw URLError(.badServerResponse)
+        }
         cacheManager.cache(data: data, forKey: key)
         return data
     }

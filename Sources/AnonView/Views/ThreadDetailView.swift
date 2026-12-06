@@ -82,6 +82,7 @@ public struct ThreadDetailView: View {
                 withAnimation {
                     proxy.scrollTo(targetID, anchor: .center)
                 }
+                scrollTargetPostID = nil
             }
         }
         .navigationTitle("Thread")
@@ -89,7 +90,13 @@ public struct ThreadDetailView: View {
             if viewModel.isLoading {
                 ProgressView()
             } else if let errorMessage = viewModel.errorMessage {
-                ContentUnavailableView(errorMessage, systemImage: "exclamationmark.triangle")
+                ContentUnavailableView {
+                    Label("Unable to Load Thread", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(errorMessage)
+                } actions: {
+                    Button("Retry") { Task { await viewModel.loadPosts(forceRefresh: true) } }
+                }
             }
         }
         .task { await viewModel.loadPosts() }
@@ -130,12 +137,17 @@ public struct ThreadDetailView: View {
     private func postIDToScroll(for url: URL) -> Int? {
         if url.scheme == "anonview",
            url.host == "post",
-           let id = Int(url.lastPathComponent) {
+           let id = Int(url.lastPathComponent),
+           viewModel.posts.contains(where: { $0.id == id }) {
             return id
         }
 
+        guard let host = url.host?.lowercased(),
+              host == "boards.4chan.org" || host == "boards.4channel.org",
+              url.path == "/\(board.id)/thread/\(threadID)" else { return nil }
         let fragment = url.fragment ?? ""
-        if fragment.hasPrefix("p"), let id = Int(fragment.dropFirst()) {
+        if fragment.hasPrefix("p"), let id = Int(fragment.dropFirst()),
+           viewModel.posts.contains(where: { $0.id == id }) {
             return id
         }
 

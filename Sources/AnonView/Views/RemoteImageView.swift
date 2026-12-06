@@ -11,6 +11,7 @@ public struct RemoteImageView: View {
     private let imageLoader: ImageLoader
 
     @State private var image: Image?
+    @State private var loadFailed = false
 
     public init(url: URL, imageLoader: ImageLoader = ImageLoader()) {
         self.url = url
@@ -26,16 +27,25 @@ public struct RemoteImageView: View {
                 image
                     .resizable()
                     .scaledToFit()
+            } else if loadFailed {
+                Image(systemName: "photo.badge.exclamationmark")
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("Image unavailable")
             } else {
                 ProgressView()
             }
         }
-        .task {
+        .task(id: url) {
+            image = nil
+            loadFailed = false
             do {
                 let data = try await imageLoader.loadImageData(url: url)
+                guard !Task.isCancelled else { return }
                 image = data.platformImage.map(Image.init)
+                loadFailed = image == nil
             } catch {
-                image = nil
+                guard !Task.isCancelled else { return }
+                loadFailed = true
             }
         }
     }

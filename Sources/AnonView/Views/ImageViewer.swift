@@ -232,7 +232,7 @@ public struct ImageViewer: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(post.author?.lightlyParsedHTML ?? "Anonymous")
                 .font(.subheadline.weight(.semibold))
-            Text("#\\(post.id)").font(.caption).foregroundStyle(.secondary)
+            Text("#\(post.id)").font(.caption).foregroundStyle(.secondary)
             if let comment = post.comment, !comment.isEmpty {
                 Text(comment.lightlyParsedHTML)
             } else {
