@@ -7,6 +7,7 @@ private let htmlEntityReplacements: [String: String] = [
     "&quot;": "\"",
     "&#039;": "'",
     "&#39;": "'",
+    "&apos;": "'",
     "&nbsp;": " ",
 ]
 
@@ -84,22 +85,27 @@ private func normalizedLinkDestination(for href: String) -> String {
 }
 
 private func decodeHTMLEntities(in source: String) -> String {
-    var decoded = source
-    for (entity, value) in htmlEntityReplacements {
-        decoded = decoded.replacingOccurrences(of: entity, with: value)
-    }
+    let pattern = #"&(?:[A-Za-z]+|#[0-9]+|#[xX][0-9a-fA-F]+);"#
+    guard let regex = try? NSRegularExpression(pattern: pattern) else { return source }
 
-    let numericPattern = #"&#([0-9]+);"#
-    if let regex = try? NSRegularExpression(pattern: numericPattern) {
-        let ns = decoded as NSString
-        let matches = regex.matches(in: decoded, range: NSRange(location: 0, length: ns.length))
-        for match in matches.reversed() where match.numberOfRanges == 2 {
-            let codePointString = ns.substring(with: match.range(at: 1))
-            if let codePoint = UInt32(codePointString),
-               let scalar = UnicodeScalar(codePoint),
-               let range = Range(match.range, in: decoded) {
-                decoded.replaceSubrange(range, with: String(Character(scalar)))
+    let original = source as NSString
+    let matches = regex.matches(in: source, range: NSRange(location: 0, length: original.length))
+    var decoded = source
+
+    for match in matches.reversed() {
+        let entity = original.substring(with: match.range)
+        var replacement = htmlEntityReplacements[entity]
+        if replacement == nil, entity.hasPrefix("&#") {
+            let digits = entity.dropFirst(2).dropLast()
+            let isHex = digits.first == "x" || digits.first == "X"
+            let number = isHex ? digits.dropFirst() : digits[...]
+            if let codePoint = UInt32(number, radix: isHex ? 16 : 10),
+               let scalar = UnicodeScalar(codePoint) {
+                replacement = String(scalar)
             }
+        }
+        if let replacement, let range = Range(match.range, in: decoded) {
+            decoded.replaceSubrange(range, with: replacement)
         }
     }
 

@@ -29,9 +29,9 @@ public final class ThreadListViewModel: ObservableObject {
                 return true
             }
 
-            return thread.subject?.localizedCaseInsensitiveContains(trimmedQuery) == true ||
+            return thread.subject?.lightlyParsedHTML.localizedCaseInsensitiveContains(trimmedQuery) == true ||
                 thread.comment?.lightlyParsedHTML.localizedCaseInsensitiveContains(trimmedQuery) == true ||
-                thread.author?.localizedCaseInsensitiveContains(trimmedQuery) == true
+                thread.author?.lightlyParsedHTML.localizedCaseInsensitiveContains(trimmedQuery) == true
         }
     }
 

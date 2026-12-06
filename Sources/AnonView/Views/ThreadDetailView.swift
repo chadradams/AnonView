@@ -49,7 +49,7 @@ public struct ThreadDetailView: View {
                                     nsfwFilter.isNSFW(boardID: board.id, boardIsWorksafe: board.isWorksafe, spoiler: post.spoiler, subject: post.subject)
 
                                 Button {
-                                    selectedImageIndex = attachments.firstIndex(of: attachment)
+                                    selectedImageIndex = viewModel.posts.filter { $0.attachment != nil }.firstIndex { $0.id == post.id }
                                 } label: {
                                     RemoteImageView(url: thumbURL)
                                         .frame(maxWidth: 240, minHeight: 120, maxHeight: 180)
@@ -115,13 +115,13 @@ public struct ThreadDetailView: View {
 #if os(macOS)
         .sheet(isPresented: isImageViewerPresented) {
             if let selectedImageIndex {
-                ImageViewer(attachments: attachments, boardID: board.id, initialIndex: selectedImageIndex)
+                ImageViewer(attachments: attachments, boardID: board.id, initialIndex: selectedImageIndex, posts: viewModel.posts)
             }
         }
 #else
         .fullScreenCover(isPresented: isImageViewerPresented) {
             if let selectedImageIndex {
-                ImageViewer(attachments: attachments, boardID: board.id, initialIndex: selectedImageIndex)
+                ImageViewer(attachments: attachments, boardID: board.id, initialIndex: selectedImageIndex, posts: viewModel.posts)
             }
         }
 #endif
@@ -176,7 +176,7 @@ private struct PostHeader: View {
     }
 
     private var author: some View {
-        Text(post.author ?? "Anonymous")
+        Text(post.author?.lightlyParsedHTML ?? "Anonymous")
             .font(.subheadline.weight(.semibold))
     }
 

@@ -87,7 +87,7 @@ public struct ThreadListView: View {
             }
 
             if let subject = thread.subject, !subject.isEmpty {
-                Text(subject)
+                Text(subject.lightlyParsedHTML)
                     .font(.headline)
                     .lineLimit(2)
             }

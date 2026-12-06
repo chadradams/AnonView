@@ -13,6 +13,9 @@ public struct ImageViewer: View {
     let attachments: [ImageAttachment]
     let boardID: String
     let initialIndex: Int
+    var posts: [Post] = []
+
+    @State private var showComments = false
 
     @Environment(\.dismiss) private var dismiss
     @AppStorage("videoAudioEnabledByDefault") private var videoAudioEnabledByDefault = false
@@ -25,6 +28,43 @@ public struct ImageViewer: View {
     #endif
 
     public var body: some View {
+        GeometryReader { geometry in
+            let division = activeDivision(in: geometry)
+            let sideBySide = showComments && (division != nil || geometry.size.width >= 700)
+
+            HStack(spacing: 0) {
+                mediaViewer
+                    .frame(width: sideBySide ? (division?.minX ?? geometry.size.width / 2) : geometry.size.width)
+
+                if sideBySide {
+                    if let division {
+                        Color.black.frame(width: division.width)
+                    }
+                    commentsPanel
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            .onChange(of: division != nil, initial: true) { _, folded in
+                if folded { showComments = true }
+            }
+            .sheet(isPresented: Binding(
+                get: { showComments && !sideBySide },
+                set: { showComments = $0 }
+            )) {
+                NavigationStack {
+                    commentsPanel
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { showComments = false }
+                            }
+                        }
+                }
+                .presentationDetents([.medium, .large])
+            }
+        }
+    }
+
+    private var mediaViewer: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
@@ -55,6 +95,23 @@ public struct ImageViewer: View {
             }
 
             VStack {
+                HStack {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                            .frame(width: 44, height: 44)
+                            .background(.black.opacity(0.6), in: Circle())
+                    }
+                    .accessibilityLabel("Close image viewer")
+                    Spacer()
+                    Button { showComments.toggle() } label: {
+                        Image(systemName: "text.bubble")
+                            .frame(width: 44, height: 44)
+                            .background(.black.opacity(0.6), in: Circle())
+                    }
+                    .accessibilityLabel(showComments ? "Hide comments" : "Show comments")
+                }
+                .foregroundStyle(.white)
+                .buttonStyle(.plain)
                 if let index = currentIndex, attachments.indices.contains(index),
                    attachments[index].isVideo,
                    players[index] != nil || webMPlayers[index] != nil {
@@ -121,6 +178,68 @@ public struct ImageViewer: View {
             for player in webMPlayers.values { player.stop() }
             webMPlayers.removeAll()
         }
+    }
+
+    private func activeDivision(in geometry: GeometryProxy) -> CGRect? {
+        #if os(iOS)
+        if #available(iOS 27.1, *) {
+            return geometry.reservedRegions(kind: .division)
+                .first { $0.isActive && $0.frame.height > $0.frame.width }?.frame
+        }
+        #endif
+        return nil
+    }
+
+    private var currentPost: Post? {
+        let imagePosts = posts.filter { $0.attachment != nil }
+        guard let index = currentIndex, imagePosts.indices.contains(index) else { return nil }
+        return imagePosts[index]
+    }
+
+    private var commentsPanel: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Comments")
+                    .font(.headline)
+                if let post = currentPost {
+                    commentRow(post)
+                    let pattern = #"href="[^"]*#p"# + String(post.id) + #"(?:["?]|$)"#
+                    let replies = posts.filter {
+                        $0.id != post.id &&
+                        ($0.comment?.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil)
+                    }
+                    if replies.isEmpty {
+                        Text("No replies to this post.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("Replies").font(.headline)
+                        ForEach(replies) { reply in
+                            commentRow(reply)
+                        }
+                    }
+                } else {
+                    Text("No post available for this image.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
+        .background(.background)
+    }
+
+    private func commentRow(_ post: Post) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(post.author?.lightlyParsedHTML ?? "Anonymous")
+                .font(.subheadline.weight(.semibold))
+            Text("#\\(post.id)").font(.caption).foregroundStyle(.secondary)
+            if let comment = post.comment, !comment.isEmpty {
+                Text(comment.lightlyParsedHTML)
+            } else {
+                Text("No comment").foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func setMuted(_ muted: Bool, for index: Int) {

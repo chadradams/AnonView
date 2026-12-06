@@ -117,7 +117,7 @@ private struct BoardLabel: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("/\(board.id)/")
                 .font(.headline)
-            Text(board.title)
+            Text(board.title.lightlyParsedHTML)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
